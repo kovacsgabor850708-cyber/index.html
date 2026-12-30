@@ -4,6 +4,272 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<title>J.A.R.V.I.S. Command Center</title>
+<style>
+:root {
+ --bg:#050b14;--panel:#0b1c2b;--panel2:#10283a;
+ --cyan:#40d9ff;--blue:#0879b8;--muted:#89a9bb;
+ --white:#e5f8ff;--green:#49e6a8;--red:#ff647c;
+ --line:#17465d;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at 50% 0%,#123b55 0%,transparent 48%),var(--bg);
+ color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-height:100vh;padding-bottom:90px;
+}
+header{
+ padding:20px 16px 14px;display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid var(--line);
+}
+.brand{font-size:23px;letter-spacing:4px;color:var(--cyan);font-weight:800;text-shadow:0 0 15px #40d9ff66}
+.subtitle{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:5px}
+.online{font-size:10px;color:var(--green);border:1px solid #246c58;padding:7px 10px;border-radius:20px}
+main{max-width:760px;margin:auto;padding:15px 13px}
+.page{display:none}.page.active{display:block}
+.hero{text-align:center;padding:20px 0}
+.core{
+ width:125px;height:125px;margin:auto;border:1px solid var(--cyan);
+ border-radius:50%;display:grid;place-items:center;
+ box-shadow:0 0 20px #40d9ff66,inset 0 0 22px #40d9ff33;
+ position:relative;animation:pulse 3s infinite;
+}
+.core:before,.core:after{
+ content:"";position:absolute;border:1px solid #40d9ff66;border-radius:50%;
+ inset:-10px;animation:spin 12s linear infinite;
+}
+.core:after{inset:-19px;border-style:dashed;animation-direction:reverse;animation-duration:20s}
+.core span{font-size:32px;color:var(--cyan);text-shadow:0 0 15px var(--cyan)}
+@keyframes pulse{50%{box-shadow:0 0 35px #40d9ffaa,inset 0 0 30px #40d9ff55}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h2{font-size:16px;letter-spacing:4px;color:var(--cyan);margin:28px 0 7px}
+.hero p{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{
+ background:linear-gradient(145deg,var(--panel2),var(--panel));
+ border:1px solid var(--line);border-radius:13px;padding:14px;
+ min-width:0;
+}
+.card h3{font-size:12px;color:var(--cyan);letter-spacing:1px;margin:0 0 12px}
+.stat{font-size:22px;font-weight:700;color:var(--white)}
+.small{font-size:10px;color:var(--muted);margin-top:5px}
+button{
+ background:#10334a;color:var(--cyan);border:1px solid #23617c;
+ border-radius:9px;padding:10px 12px;font-size:12px;cursor:pointer;
+}
+button:active{background:#1b5674}
+input,textarea{
+ width:100%;background:#061522;color:var(--white);
+ border:1px solid var(--line);border-radius:9px;padding:12px;
+ font:inherit;font-size:13px;outline:none;
+}
+textarea{min-height:90px;resize:vertical}
+.action{display:flex;gap:7px;margin-top:9px}
+.action input{flex:1;min-width:0}
+.item{
+ border-bottom:1px solid #173246;padding:12px 0;
+ overflow-wrap:anywhere;font-size:13px;
+}
+.item:last-child{border:0}
+.item button{float:right;padding:5px 9px;font-size:10px}
+.done{text-decoration:line-through;color:var(--muted)}
+.statusline{
+ display:flex;justify-content:space-between;gap:8px;
+ padding:11px 0;border-bottom:1px solid #173246;font-size:12px;
+}
+.statusline b{color:var(--green);font-weight:500;text-align:right}
+.chatlog{height:250px;overflow:auto;margin:12px 0;padding:10px;background:#061522;border-radius:10px}
+.msg{padding:9px;margin:7px 0;border-radius:9px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.bot{background:#10334a;color:var(--cyan)}
+.user{background:#183c37;color:var(--white);text-align:right}
+nav{
+ position:fixed;bottom:0;left:0;right:0;background:#071522f2;
+ border-top:1px solid var(--line);display:flex;justify-content:space-around;
+ padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5;
+ backdrop-filter:blur(12px);
+}
+nav button{background:transparent;border:0;padding:8px 4px;font-size:10px;flex:1}
+nav button.active{color:var(--white);text-shadow:0 0 10px var(--cyan)}
+footer{text-align:center;color:#64879b;font-size:9px;padding:22px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="brand">J.A.R.V.I.S.</div>
+  <div class="subtitle">PERSONAL INTELLIGENCE SYSTEM</div>
+ </div>
+ <div class="online">● ONLINE</div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="core"><span>J</span></div>
+  <h2>COMMAND CENTER</h2>
+  <p>J.A.R.V.I.S. SYSTEM VERSION 1.0</p>
+  <p id="clock">--:--:--</p>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>🧠 MEMÓRIA</h3><div class="stat" id="memCount">0</div><div class="small">Mentett jegyzet</div></div>
+  <div class="card"><h3>📅 FELADATOK</h3><div class="stat" id="taskCount">0</div><div class="small">Aktív feladat</div></div>
+  <div class="card"><h3>📡 RENDSZER</h3><div class="stat" style="color:var(--green)">ONLINE</div><div class="small">Helyi alkalmazás</div></div>
+  <div class="card"><h3>🤖 ASSZISZTENS</h3><div class="stat">1.0</div><div class="small">Bemutató üzemmód</div></div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>⚡ GYORS PARANCSOK</h3>
+  <div class="grid">
+   <button onclick="showPage('chat')">AI KÖZPONT</button>
+   <button onclick="showPage('memory')">MEMÓRIA</button>
+   <button onclick="showPage('tasks')">FELADATOK</button>
+   <button onclick="showPage('status')">ÁLLAPOT</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="chat">
+ <div class="card">
+  <h3>🤖 AI BESZÉLGETŐKÖZPONT</h3>
+  <p class="small">JARVIS kommunikációs felület – jelenleg bemutató üzemmódban.</p>
+  <div class="chatlog" id="chatlog">
+   <div class="msg bot">J.A.R.V.I.S.: Üdvözlöm! A helyi vezérlőközpont működik. Miben segíthetek?</div>
+  </div>
+  <div class="action">
+   <input id="chatInput" placeholder="Írj JARVIS-nak..." onkeydown="if(event.key==='Enter')sendChat()">
+   <button onclick="sendChat()">KÜLDÉS</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="memory">
+ <div class="card">
+  <h3>🧠 DIGITÁLIS MEMÓRIA</h3>
+  <p class="small">A jegyzetek ezen az eszközön, a böngésző helyi tárhelyén mentődnek.</p>
+  <textarea id="memoryInput" placeholder="Mit jegyezzen meg JARVIS?"></textarea>
+  <button style="margin-top:9px" onclick="addMemory()">MENTÉS A MEMÓRIÁBA</button>
+  <div id="memoryList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="card">
+  <h3>📅 NAPI ASSZISZTENS</h3>
+  <p class="small">Napi feladatok és teendők.</p>
+  <div class="action">
+   <input id="taskInput" placeholder="Új feladat...">
+   <button onclick="addTask()">HOZZÁAD</button>
+  </div>
+  <div id="taskList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section class="page" id="status">
+ <div class="card">
+  <h3>📡 RENDSZERÁLLAPOT</h3>
+  <div class="statusline"><span>Felület</span><b>AKTÍV</b></div>
+  <div class="statusline"><span>Verzió</span><b>1.0</b></div>
+  <div class="statusline"><span>Böngésző</span><b id="browser">ELLENŐRZÉS</b></div>
+  <div class="statusline"><span>Helyi memória</span><b id="storage">ELLENŐRZÉS</b></div>
+  <div class="statusline"><span>AI-kapcsolat</span><b style="color:#e8bc65">NINCS BEÁLLÍTVA</b></div>
+  <p class="small">Az ONLINE jelzés a helyi felület működését jelenti, nem egy távoli AI-szerver kapcsolatát.</p>
+ </div>
+</section>
+<footer>J.A.R.V.I.S. COMMAND CENTER · VERSION 1.0</footer>
+</main>
+
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')">⌂<br>FŐOLDAL</button>
+ <button data-page="chat" onclick="showPage('chat')">◉<br>AI KÖZPONT</button>
+ <button data-page="memory" onclick="showPage('memory')">▤<br>MEMÓRIA</button>
+ <button data-page="tasks" onclick="showPage('tasks')">✓<br>FELADATOK</button>
+ <button data-page="status" onclick="showPage('status')">⌘<br>ÁLLAPOT</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+function getData(key){
+ try{return JSON.parse(localStorage.getItem(key)||'[]')}
+ catch(e){return []}
+}
+function saveData(key,data){
+ try{localStorage.setItem(key,JSON.stringify(data));return true}
+ catch(e){alert('A helyi mentés nem sikerült.');return false}
+}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo(0,0);
+}
+function updateClock(){
+ $('clock').textContent=new Date().toLocaleString('hu-HU');
+}
+setInterval(updateClock,1000);updateClock();
+
+function renderMemory(){
+ const data=getData('jarvis_memory');
+ $('memCount').textContent=data.length;
+ $('memoryList').innerHTML='';
+ data.forEach((item,i)=>{
+  const div=document.createElement('div');
+  div.className='item';
+  const p=document.createElement('p');
+  p.textContent=item;
+  const b=document.createElement('button');
+  b.textContent='TÖRLÉS';
+  b.onclick=()=>{const d=getData('jarvis_memory');d.splice(i,1);saveData('jarvis_memory',d);renderMemory()};
+  div.append(p,b);$('memoryList').append(div);
+ });
+}
+function addMemory(){
+ const value=$('memoryInput').value.trim();
+ if(!value)return;
+ const data=getData('jarvis_memory');data.unshift(value);
+ if(saveData('jarvis_memory',data)){$('memoryInput').value='';renderMemory()}
+}
+function renderTasks(){
+ const data=getData('jarvis_tasks');
+ $('taskCount').textContent=data.filter(t=>!t.done).length;
+ $('taskList').innerHTML='';
+ data.forEach((task,i)=>{
+  const div=document.createElement('div');div.className='item';
+  const label=document.createElement('span');
+  label.textContent=task.text;
+  if(task.done)label.className='done';
+  label.onclick=()=>{const d=getData('jarvis_tasks');d[i].done=!d[i].done;saveData('jarvis_tasks',d);renderTasks()};
+  const b=document.createElement('button');b.textContent='TÖRLÉS';
+  b.onclick=()=>{const d=getData('jarvis_tasks');d.splice(i,1);saveData('jarvis_tasks',d);renderTasks()};
+  div.append(label,b);$('taskList').append(div);
+ });
+}
+function addTask(){
+ const value=$('taskInput').value.trim();
+ if(!value)return;
+ const data=getData('jarvis_tasks');data.push({text:value,done:false});
+ if(saveData('jarvis_tasks',data)){$('taskInput').value='';renderTasks()}
+}
+function sendChat(){
+ const value=$('chatInput').value.trim();if(!value)return;
+ const log=$('chatlog');
+ const user=document.createElement('div');user.className='msg user';user.textContent=value;log.append(user);
+ const reply=document.createElement('div');reply.className='msg bot';
+ reply.textContent='J.A.R.V.I.S.: Ez jelenleg egy bemutató felület. A valódi AI-kapcsolatot egy későbbi, biztonságos fejlesztési lépésben állítjuk be.';
+ log.append(reply);$('chatInput').value='';log.scrollTop=log.scrollHeight;
+}
+$('browser').textContent=navigator.userAgent.includes('iPhone')?'IPHONE SAFARI':'BÖNGÉSZŐ AKTÍV';
+$('storage').textContent=(()=>{try{localStorage.setItem('jarvis_test','1');localStorage.removeItem('jarvis_test');return 'ELÉRHETŐ'}catch(e){return 'KORLÁTOZOTT'}})();
+renderMemory();renderTasks();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
 <!DOCTYPE html>
 <html lang="hu">
 <head>
